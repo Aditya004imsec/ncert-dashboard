@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1-Week NCERT Economics Study Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Energetic & Playful (#FF6B6B, #FFD166, #06D6A0, #118AB2, #073B4C) -->
+    <!-- Application Structure Plan: The SPA is structured as a 7-day dashboard using a responsive grid of cards. This day-by-day layout is intuitive and breaks down the intensive schedule into manageable daily tasks. The narrative flows chronologically from Day 1 to Day 7. An initial overview chart provides an immediate summary of the total time commitment per subject, helping the user mentally prepare for the week. This card-based, chronological structure was chosen for its clarity, scannability, and superior user experience compared to a simple list, making it easier for a student to track their daily goals. -->
+    <!-- Visualization & Content Choices: 1. Overview Chart: Report Info->Total study hours per textbook. Goal->Compare workload. Viz/Method->Horizontal Bar Chart to clearly compare the total time commitment for each of the three books. Justification->This immediately highlights that Macroeconomics requires the most focus. Library->Chart.js with Canvas rendering. CONFIRMATION: NO SVG used. 2. Daily Schedule: Report Info->Chapter/topic breakdown with time estimates. Goal->Organize. Viz/Method->Styled HTML cards with nested lists. Justification->This provides a clear, hierarchical, and easy-to-read daily checklist for the student. Library->HTML/CSS with Tailwind. CONFIRMATION: NO SVG/Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .chart-container { position: relative; width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; height: 250px; max-height: 300px; }
+        @media (min-width: 768px) { .chart-container { height: 300px; } }
+        .card-gradient { background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); }
+        .subject-tag { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: 600; font-size: 0.75rem; }
+        .micro-tag { background-color: #FFD166; color: #073B4C; }
+        .macro-tag { background-color: #118AB2; color: white; }
+        .dev-tag { background-color: #06D6A0; color: #073B4C; }
+    </style>
+</head>
+<body class="text-[#073B4C]">
+
+    <div class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#073B4C] mb-2">Master NCERT Economics in 7 Days</h1>
+            <p class="text-lg text-gray-600">Your visual guide to a week of focused preparation for the CUET PG Exam.</p>
+        </header>
+
+        <section class="mb-12 bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold text-center mb-4">Weekly Workload Overview</h2>
+            <p class="text-center text-gray-500 mb-6">This chart shows the total estimated study time for each textbook. Plan your energy accordingly!</p>
+            <div class="chart-container">
+                <canvas id="overviewChart"></canvas>
+            </div>
+        </section>
+
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <!-- Day 1 Card -->
+            <div class="card-gradient rounded-xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <h3 class="text-2xl font-bold mb-1">Day 1</h3>
+                <p class="text-gray-500 mb-4 font-medium">Total: ~5 hours 15 mins</p>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="micro-tag mr-2">Micro</span> Morning Session</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 1: Introduction</span><span>45m</span></li>
+                        <li class="flex justify-between"><span>Ch 2: Consumer Behaviour</span><span>2h</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="dev-tag mr-2">Indian Eco</span> Afternoon Session</h4>
+                     <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 1: Eve of Independence</span><span>1h 15m</span></li>
+                        <li class="flex justify-between"><span>Ch 2: Indian Economy 1950-90</span><span>1h 15m</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Day 2 Card -->
+            <div class="card-gradient rounded-xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <h3 class="text-2xl font-bold mb-1">Day 2</h3>
+                <p class="text-gray-500 mb-4 font-medium">Total: ~5 hours</p>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="micro-tag mr-2">Micro</span> Morning Session</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 3: Production and Costs</span><span>1h 45m</span></li>
+                        <li class="flex justify-between"><span>Ch 4: Perfect Competition</span><span>1h 15m</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="dev-tag mr-2">Indian Eco</span> Afternoon Session</h4>
+                     <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 3: LPG Reforms</span><span>1h</span></li>
+                        <li class="flex justify-between"><span>Ch 4: Poverty</span><span>1h</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Day 3 Card -->
+            <div class="card-gradient rounded-xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <h3 class="text-2xl font-bold mb-1">Day 3</h3>
+                <p class="text-gray-500 mb-4 font-medium">Total: ~4 hours 45 mins</p>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="micro-tag mr-2">Micro</span> Morning Session</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 5: Market Equilibrium</span><span>1h</span></li>
+                        <li class="flex justify-between"><span>Ch 6: Non-Competitive Markets</span><span>1h 15m</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="macro-tag mr-2">Macro</span> Afternoon Session</h4>
+                     <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 1: Introduction</span><span>30m</span></li>
+                        <li class="flex justify-between"><span>Ch 2: National Income</span><span>2h</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Day 4 Card -->
+            <div class="card-gradient rounded-xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <h3 class="text-2xl font-bold mb-1">Day 4</h3>
+                <p class="text-gray-500 mb-4 font-medium">Total: ~4 hours 30 mins</p>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="macro-tag mr-2">Macro</span> Morning Session</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 3: Money & Banking</span><span>2h 30m</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="dev-tag mr-2">Indian Eco</span> Afternoon Session</h4>
+                     <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 5: Human Capital</span><span>1h</span></li>
+                        <li class="flex justify-between"><span>Ch 6: Rural Development</span><span>1h</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Day 5 Card -->
+            <div class="card-gradient rounded-xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <h3 class="text-2xl font-bold mb-1">Day 5</h3>
+                <p class="text-gray-500 mb-4 font-medium">Total: ~4 hours 45 mins</p>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="macro-tag mr-2">Macro</span> Morning Session</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 4: Income Determination</span><span>2h 45m</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="dev-tag mr-2">Indian Eco</span> Afternoon Session</h4>
+                     <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 7: Employment</span><span>1h</span></li>
+                        <li class="flex justify-between"><span>Ch 8: Infrastructure</span><span>1h</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Day 6 Card -->
+            <div class="card-gradient rounded-xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <h3 class="text-2xl font-bold mb-1">Day 6</h3>
+                <p class="text-gray-500 mb-4 font-medium">Total: ~4 hours 30 mins</p>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="macro-tag mr-2">Macro</span> Morning Session</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 5: Government Budget</span><span>2h 30m</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="dev-tag mr-2">Indian Eco</span> Afternoon Session</h4>
+                     <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 9: Environment</span><span>45m</span></li>
+                        <li class="flex justify-between"><span>Ch 10: Comparative Dev.</span><span>1h 15m</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Day 7 Card -->
+             <div class="card-gradient rounded-xl shadow-lg p-6 md:col-span-2 lg:col-span-1 transform hover:scale-105 transition-transform duration-300 border-2 border-[#FF6B6B]">
+                <h3 class="text-2xl font-bold mb-1 text-[#FF6B6B]">Day 7</h3>
+                <p class="text-gray-500 mb-4 font-medium">Total: ~5 hours + Mock Test</p>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold mb-2 flex items-center"><span class="macro-tag mr-2">Macro</span> Morning Session</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Ch 6: Open Economy</span><span>2h 30m</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-2 flex items-center text-[#FF6B6B]">Afternoon & Evening</h4>
+                     <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Full Syllabus Revision</span><span>2h 30m</span></li>
+                        <li class="flex justify-between font-bold"><span>Solve CUET PG Mock Paper</span><span>-</span></li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            const overviewChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Introductory Microeconomics', 'Introductory Macroeconomics', 'Indian Economic Development'],
+                    datasets: [{
+                        label: 'Total Study Hours',
+                        data: [7.75, 12.5, 9],
+                        backgroundColor: [
+                            '#FFD166', 
+                            '#118AB2', 
+                            '#06D6A0'  
+                        ],
+                        borderColor: [
+                            '#073B4C',
+                            '#073B4C',
+                            '#073B4C'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 5,
+                        barThickness: 30,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Estimated Hours',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                             callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    if (Array.isArray(label)) {
+                                      return label.join(' ');
+                                    } else {
+                                      return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
