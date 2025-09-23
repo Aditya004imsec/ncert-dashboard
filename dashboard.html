@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive NCERT Economics Study Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=League+Spartan:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .chart-container { position: relative; width: 100%; max-width: 900px; margin: auto; height: 250px; }
+        @media (min-width: 768px) { .chart-container { height: 300px; } }
+        .card-gradient { background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); }
+        .subject-tag { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: 600; font-size: 0.85rem; }
+        .micro-tag { background-color: #FFD166; color: #073B4C; }
+        .macro-tag { background-color: #118AB2; color: white; }
+        .dev-tag { background-color: #06D6A0; color: #073B4C; }
+        .stats-tag { background-color: #073B4C; color: white; }
+        .math-tag { background-color: #FF6B6B; color: white; }
+        
+        .timer-btn { background-color: #e5e7eb; border-radius: 9999px; padding: 0.25rem; transition: background-color 0.2s; }
+        .timer-btn:hover { background-color: #d1d5db; }
+        .timer-btn.active { background-color: #fca5a5; }
+        .timer-btn.active:hover { background-color: #f87171; }
+        .timer-display { font-variant-numeric: tabular-nums; }
+
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+        .pyq-entry { border-left: 3px solid #118AB2; padding: 0.5rem 0.75rem; background-color: #f0f9ff; border-radius: 4px; font-size: 0.8rem; line-height: 1.4; }
+        .pyq-entry strong { color: #073B4C; }
+        .pyq-desc strong { color: #118AB2; } 
+        .progress-checkbox { min-width: 1rem; min-height: 1rem; }
+        .completed > span:first-child, .completed { text-decoration: line-through; color: #9ca3af; }
+        .section-details, .pyq-details { padding-left: 1.25rem; }
+        .subsection-details { padding-left: 1.5rem; }
+
+        .dashboard-logo {
+            position: fixed; top: 1rem; right: 1.5rem; width: 32px; height: 32px;
+            background-color: #aa4e4e; border-radius: 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 50; display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+            transform-origin: top right;
+        }
+        .logo-text { font-family: 'League Spartan', sans-serif; color: white; font-weight: 700; font-size: 0.9rem; line-height: 1; }
+        .dashboard-logo.scrolled { opacity: 0.4; transform: scale(0.9); }
+        .dashboard-logo.scrolled:hover { opacity: 1; transform: scale(1); }
+    </style>
+</head>
+<body class="text-[#073B4C]">
+
+<a href="#" class="dashboard-logo">
+    <span class="logo-text">iDC</span>
+</a>
+
+<div class="container mx-auto p-4 md:p-8">
+
+    <header class="text-center mb-10">
+        <h1 class="text-4xl md:text-5xl font-bold text-[#073B4C] mb-2">NCERT Economics Study Dashboard</h1>
+        <p class="text-lg text-gray-600">Your interactive study timer & tracker for CUET PG.</p>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold text-center mb-4">Overall Task Progress</h2>
+            <div class="w-full bg-gray-200 rounded-full h-6">
+                <div id="progressBar" class="bg-gradient-to-r from-[#06D6A0] to-[#118AB2] h-6 rounded-full text-center text-white font-bold text-sm leading-6 transition-all duration-500" style="width: 0%;">0%</div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold text-center mb-4">Today's Progress (<span id="currentDate"></span>)</h2>
+            <div id="dailyTotalTime" class="text-4xl font-bold text-center text-[#073B4C]">00:00:00</div>
+        </div>
+    </section>
+
+    <section class="mb-12 bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-center mb-4">Logged Study Time by Subject</h2>
+        <div class="chart-container">
+            <canvas id="overviewChart"></canvas>
+        </div>
+    </section>
+
+    <main class="space-y-8" id="subject-container">
+        <!-- Subject cards will be injected here by JavaScript -->
+    </main>
+
+    <!-- PYQ Weightage Section -->
+    <section id="weightage-section" class="mt-12 bg-white rounded-xl shadow-lg p-6">
+         <header class="text-center mb-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#073B4C] mb-2">PYQ Weightage Analysis</h2>
+            <p class="text-lg text-gray-600">Based on CUET PG 2025 PYQs. Click on a bar to see chapter-wise details.</p>
+        </header>
+        <div id="subject-weightage-view">
+            <div class="chart-container h-64 md:h-80">
+                <canvas id="subjectWeightageChart"></canvas>
+            </div>
+        </div>
+        <div id="chapter-weightage-view" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="chapter-chart-title" class="text-xl font-bold"></h3>
+                <button id="back-to-subjects-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-bold py-1 px-3 rounded-full">&larr; Back to Subjects</button>
+            </div>
+            <div class="chart-container h-96">
+                <canvas id="chapterWeightageChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+// --- DATA STRUCTURES ---
+const pyqData = {
+    "National Income": [ { id: "q2", q: "Q.2 (Core Inflation)", desc: "Based on Goods and Prices...", subsection: "2.4 Goods and Prices" }, { id: "q13", q: "Q.13 (GDP Calculation)", desc: "Tests the core concepts of what is included/excluded from GDP...", subsection: "2.2.1 The Product or Value Added Method" }, { id: "q21", q: "Q.21 (Residential Investment)", desc: "An application based on the concept of investment...", subsection: "2.1 Some Basic Concepts of Macroeconomics" }, { id: "q26", q: "Q.26 (Inventory Changes)", desc: "Directly relates to unintended inventory changes...", subsection: "2.1 Some Basic Concepts of Macroeconomics" } ],
+    "Money & Banking": [ { id: "q4", q: "Q.4 & Q.7 (Theories of Demand for Money)", desc: "While NCERT focuses on Keynes, these questions require knowledge of other historical theories...", subsection: "3.2.1 The Transaction Motive" }, { id: "q27", q: "Q.27 & Q.54 (Monetary Aggregates)", desc: "Directly tests the definitions and liquidity of M1, M2, M3, M4.", subsection: "3.3.1 Legal Definitions: Narrow and Broad Money" }, { id: "q48", q: "Q.48 (Statutory Liquidity Requirement - SLR)", desc: "Tests the components of SLR...", subsection: "3.3.3 Instruments of Monetary Policy and the Reserve Bank of India" }, { id: "q49", q: "Q.49 (Keynesian Interest Rate)", desc: "Based on the concept where the interest rate equates money supply and demand.", subsection: "3.2.2 The Speculative Motive" }, { id: "q63", q: "Q.63 (Liabilities of Commercial Banks)", desc: "Based on the balance sheet concepts of commercial banks...", subsection: "3.3.2 Money Creation by the Banking System" }, { id: "q66", q: "Q.66 (Money Multiplier)", desc: "Tests the properties and formula of the money multiplier.", subsection: "3.3.2 Money Creation by the Banking System" } ],
+    "Income Determination": [ { id: "q19", q: "Q.19 (Effect of Taxes on Multiplier)", desc: "An application of the Keynesian multiplier...", subsection: "4.3.3 The Multiplier Mechanism" }, { id: "q32", q: "Q.32 (Balanced Budget Multiplier)", desc: "A direct question on a specific case of the Keynesian multiplier.", subsection: "4.3.3 The Multiplier Mechanism" }, { id: "q53", q: "Q.53 (Life Cycle Theory of Consumption)", desc: "An advanced theory that builds upon the basic consumption function...", subsection: "4.3 The Short Run Fixed Price Analysis of the Product Market" }, { id: "q56", q: "Q.56 (IS Curve)", desc: "The IS curve represents goods market equilibrium...", subsection: "4.3 The Short Run Fixed Price Analysis of the Product Market" } ],
+    "Government Budget": [ { id: "q15", q: "Q.15 (Government Deficits)", desc: "Tests knowledge of deficit types.", subsection: "5.1.3 Measures of Government Deficit" }, { id: "q64", q: "Q.64 (Public vs. Private Goods)", desc: "Based on the characteristics of public goods.", subsection: "5. The Government: Functions and Scope" } ],
+    "Open Economy": [ { id: "q23", q: "Q.23 (Current Account Surplus)", desc: "Concept from the Balance of Payments...", subsection: "6.1 The Balance of Payments" }, { id: "q40", q: "Q.40 (Foreign Exchange Concepts)", desc: "Tests practical forex terms...", subsection: "6.2 The Foreign Exchange Market" }, { id: "q69", q: "Q.69 (Balance of Payments Accounts)", desc: "Tests where specific transactions are recorded.", subsection: "6.1 The Balance of Payments" } ],
+    "Consumer Behaviour": [ { id: "q3", q: "Q.3 (Utility Maximization)", desc: "A direct application of the principles of consumer equilibrium.", subsection: "2.3 Optimal Choice of the Consumer" }, { id: "q9", q: "Q.9 (Expenditure Function)", desc: "An advanced topic derived from the principles of utility maximization...", subsection: "2.3 Optimal Choice of the Consumer" }, { id: "q55", q: "Q.55 (Shifts in Demand)", desc: "Tests the factors that shift the demand curve...", subsection: "2.4.2 Normal and Inferior Goods" }, { id: "q71", q: "Q.71 (Consumer Surplus)", desc: "The concept is from this chapter, but calculation requires integration...", subsection: "2.3 Optimal Choice of the Consumer" } ],
+    "Perfect Competition": [ { id: "q17", q: "Q.17 (Perfect Competition)", desc: "Tests the conditions of equilibrium in a perfectly competitive market.", subsection: "4.3 Profit Maximisation" } ],
+    "Non-Competitive Markets": [ { id: "q38", q: "Q.38 (Monopolistic Competition)", desc: "Tests the key features of monopolistic competition.", subsection: "6.2.1 Monopolistic Competition" }, { id: "q75", q: "Q.75 (Kinked Demand Curve)", desc: "A model to explain price rigidity in an oligopoly...", subsection: "6.2.2 How do Firms behave in Oligopoly?" } ],
+    "Rural Development": [ { id: "q41", q: "Q.41 (Landholding Patterns)", desc: "The classification of farmers is part of this topic.", subsection: "CREDIT AND MARKETING IN RURAL AREAS" } ],
+    "Comparative Dev": [ { id: "q39", q: "Q.39 (Dependency Ratio)", desc: "A demographic indicator...", subsection: "DEMOGRAPHIC INDICATORS" } ],
+    "Collection of Data": [{ id: "q62", q: "Q.62 (Sampling Methods)", desc: "This question distinguishes between random (Cluster) and non-random sampling methods." }],
+    "Measures of Central Tendency": [ { id: "q6", q: "Q.6 (Geometric Mean)", desc: "A key statistical average discussed in this chapter." }, { id: "q45", q: "Q.45 (Skewness - Mean, Median, Mode)", desc: "Directly tests the relationship between these three measures to determine skewness." }, { id: "q72", q: "Q.72 (Measures of Central Tendency)", desc: "A direct matching question on the formulas for different types of means." } ],
+    "Correlation": [ { id: "q35", q: "Q.35 (Coefficient of Determination - R²)", desc: "Directly related to the coefficient of correlation (r), as R² = r²." }, { id: "q51", q: "Q.51 (Correlation Analysis)", desc: "Tests a key theoretical property of correlation taught in this chapter." }, { id: "q73", q: "Q.73 (Linear Regression Model)", desc: "Regression is the next step after correlation. This question tests the definition of a linear model." } ],
+    "Matrices": [ { id: "q20", q: "Q.20 (Symmetric Matrices)", desc: "Directly tests matrix properties.", subsection: "3.6 Symmetric and Skew Symmetric Matrices"}, { id: "q31", q: "Q.31 (Matrix Multiplication)", desc: "A fundamental calculation.", subsection: "3.4 Operations on Matrices"} ],
+    "Integrals": [{ id: "q14", q: "Q.14 (Total Cost from Marginal Cost)", desc: "A classic application of integration to find a total function from a marginal function.", subsection: "7.2 Integration as an Inverse Process of Differentiation" }],
+    "Linear Programming": [{ id: "q30", q: "Q.30 (Linear Programming)", desc: "Asks for the sequence of solving an LPP graphically.", subsection: "12.2 Linear Programming Problem and its Mathematical Formulation" }],
+    "Probability": [ { id: "q5", q: "Q.5 (Probability Distribution)", desc: "A direct application of probability distributions.", subsection: "13.6 Random Variables and its Probability Distributions" }, { id: "q10", q: "Q.10 (Expected Value)", desc: "A direct calculation of the mean of a random variable.", subsection: "13.6 Random Variables and its Probability Distributions" } ]
+};
+const studyPlan = {
+    "Introductory Microeconomics": {
+        tag: "micro-tag",
+        chapters: {
+            "Introduction": {"1.1 A Simple Economy":[], "1.2 Central Problems of an Economy":[], "1.3 Organisation of Economic Activities": ["1.3.1 The Centrally Planned Economy", "1.3.2 The Market Economy"], "1.4 Positive and Normative Economics":[], "1.5 Microeconomics and Macroeconomics":[]},
+            "Consumer Behaviour": { "2.1 The Consumer's Budget": ["2.1.1 Budget Set", "2.1.2 Budget Line", "2.1.3 Changes in the Budget Set"], "2.2 Preferences of the Consumer": ["2.2.1 Monotonic Preferences", "2.2.2 Substitution between Goods", "2.2.3 Diminishing Rate of Substitution", "2.2.4 Indifference Curve", "2.2.5 Shape of the Indifference Curve", "2.2.6 Indifference Map", "2.2.7 Utility"], "2.3 Optimal Choice of the Consumer": [], "2.4 Demand": ["2.4.1 Demand Curve and the Law of Demand", "2.4.2 Normal and Inferior Goods", "2.4.3 Substitutes and Complements", "2.4.4 Shifts in the Demand Curve", "2.4.5 Movements along the Demand Curve and Shifts in the Demand Curve"], "2.5 Market Demand": [], "2.6 Elasticity of Demand": [] },
+            "Production and Costs": {"3.1 Production Function":[], "3.2 The Short Run and the Long Run":[], "3.3 Total Product, Average Product and Marginal Product":["3.3.1 Total Product", "3.3.2 Average Product", "3.3.3 Marginal Product"], "3.4 The Law of Diminishing Marginal Product and the Law of Variable Proportions":[], "3.5 Shapes of Total Product, Marginal Product and Average Product Curves":[], "3.6 Returns to Scale":[], "3.7 Costs":["3.7.1 Short Run Costs", "3.7.2 Long Run Costs"]},
+            "Perfect Competition": { "4.1 Perfect competition: Defining Features": [], "4.2 Revenue": [], "4.3 Profit Maximisation": ["4.3.1 Condition 1", "4.3.2 Condition 2", "4.3.3 Condition 3"], "4.4 Supply Curve of a Firm": [], "4.5 Determinants of a Firm's Supply Curve": [], "4.6 Market Supply Curve": [], "4.7 Price Elasticity of Supply": [] },
+            "Market Equilibrium": {"5.1 Equilibrium, Excess Demand, Excess Supply": ["5.1.1 Market Equilibrium: Fixed Number of Firms", "5.1.2 Market Equilibrium: Free Entry and Exit"], "5.2 Applications": ["5.2.1 Price Ceiling", "5.2.2 Price Floor"]},
+            "Non-Competitive Markets": { "6.1 Simple Monopoly in the Commodity Market": ["6.1.1 Market Demand Curve is the Average Revenue Curve", "6.1.2 Total, Average and Marginal Revenues", "6.1.3 Marginal Revenue and Price Elasticity of Demand", "6.1.4 Short Run Equilibrium of the Monopoly Firm"], "6.2 Other Non-perfectly Competitive Markets": ["6.2.1 Monopolistic Competition", "6.2.2 How do Firms behave in Oligopoly?"] }
+        }
+    },
+    "Introductory Macroeconomics": {
+        tag: "macro-tag",
+        chapters: {
+            "Macro Introduction": {"1.1 Emergence of Macroeconomics":[], "1.2 Context of the Present Book of Macroeconomics":[]},
+            "National Income": { "2.1 Some Basic Concepts of Macroeconomics": [], "2.2 Circular Flow of Income and Methods of Calculating National Income": ["2.2.1 The Product or Value Added Method", "2.2.2 Expenditure Method", "2.2.3 Income Method"], "2.3 Some Macroeconomic Identities": [], "2.4 Goods and Prices": [], "2.5 GDP and Welfare": [] },
+            "Money & Banking": { "3.1 Functions of Money": [], "3.2 Demand for Money": ["3.2.1 The Transaction Motive", "3.2.2 The Speculative Motive"], "3.3 The Supply of Money": ["3.3.1 Legal Definitions: Narrow and Broad Money", "3.3.2 Money Creation by the Banking System", "3.3.3 Instruments of Monetary Policy and the Reserve Bank of India"] },
+            "Income Determination": { "4.1 Ex Ante and Ex Post": [], "4.2 Movement Along a Curve Versus Shift of a Curve": [], "4.3 The Short Run Fixed Price Analysis of the Product Market": ["4.3.1 A Point on the Aggregate Demand Curve", "4.3.2 Effects of an Autonomous Change on Equilibrium Demand", "4.3.3 The Multiplier Mechanism"] },
+            "Government Budget": { "5.1 Components of the Government Budget": ["5.1.1 The Revenue Account", "5.1.2 The Capital Account", "5.1.3 Measures of Government Deficit"], "5.2 Fiscal Policy": ["5.2.1 Changes in Government Expenditure", "5.2.2 Changes in Taxes", "5.2.3 Debt"] },
+            "Open Economy": { "6.1 The Balance of Payments": [], "6.2 The Foreign Exchange Market": ["6.2.1 Determination of the Exchange Rate", "6.2.2 Flexible Exchange Rates", "6.2.3 Fixed Exchange Rates", "6.2.4 Managed Floating", "6.2.5 Exchange Rate Management"], "6.3 The Determination of Income in an Open Economy": [], "6.4 Trade Deficits, Savings and Investment": [] }
+        }
+    },
+    "Indian Economic Development": {
+        tag: "dev-tag",
+        chapters: {
+            "Eve of Independence": {"LOW LEVEL OF ECONOMIC DEVELOPMENT UNDER THE COLONIAL RULE":[], "AGRICULTURAL SECTOR":[], "INDUSTRIAL SECTOR":[], "FOREIGN TRADE":[], "DEMOGRAPHIC CONDITION":[], "OCCUPATIONAL STRUCTURE":[], "INFRASTRUCTURE":[]},
+            "Indian Economy 1950-1990": {"THE GOALS OF FIVE YEAR PLANS":[], "AGRICULTURE":[], "INDUSTRY AND TRADE":[], "TRADE POLICY: IMPORT SUBSTITUTION":[]},
+            "LPG Reforms": {"BACKGROUND":[], "LIBERALISATION":[], "PRIVATISATION":[], "GLOBALISATION":[], "INDIAN ECONOMY DURING REFORMS: AN ASSESSMENT":[]},
+            "Poverty": {"WHO ARE THE POOR?":[], "HOW ARE POOR PEOPLE IDENTIFIED?":[], "THE NUMBER OF POOR IN INDIA":[], "WHAT CAUSES POVERTY?":[], "POLICIES AND PROGRAMMES TOWARDS POVERTY ALLEVIATION":[], "POVERTY ALLEVIATION PROGRAMMES - A CRITICAL ASSESSMENT":[]},
+            "Human Capital Formation": {"WHAT IS HUMAN CAPITAL?":[], "SOURCES OF HUMAN CAPITAL":[], "HUMAN CAPITAL AND HUMAN DEVELOPMENT":[], "HUMAN CAPITAL FORMATION IN INDIA: GREAT PROSPECTS":[], "EDUCATION SECTOR IN INDIA":[], "FUTURE PROSPECTS":[]},
+            "Rural Development": { "WHAT IS RURAL DEVELOPMENT?": [], "CREDIT AND MARKETING IN RURAL AREAS": [], "AGRICULTURAL MARKET SYSTEM": [], "DIVERSIFICATION INTO PRODUCTIVE ACTIVITIES": [], "SUSTAINABLE DEVELOPMENT AND ORGANIC FARMING": [] },
+            "Employment": {"WORKERS AND EMPLOYMENT":[], "PARTICIPATION OF PEOPLE IN EMPLOYMENT":[], "SELF-EMPLOYED AND HIRED WORKERS":[], "EMPLOYMENT IN FIRMS, FACTORIES AND OFFICES":[], "GROWTH AND CHANGING STRUCTURE OF EMPLOYMENT":[], "INFORMALISATION OF INDIAN WORKFORCE":[], "UNEMPLOYMENT":[], "GOVERNMENT AND EMPLOYMENT GENERATION":[]},
+            "Infrastructure": {"WHAT IS INFRASTRUCTURE?":[], "RELEVANCE OF INFRASTRUCTURE":[], "THE STATE OF INFRASTRUCTURE IN INDIA":[], "ENERGY":[], "HEALTH":[]},
+            "Environment": {"ENVIRONMENT - DEFINITION AND FUNCTIONS":[], "STATE OF INDIA'S ENVIRONMENT":[], "SUSTAINABLE DEVELOPMENT":[], "STRATEGIES FOR SUSTAINABLE DEVELOPMENT":[]},
+            "Comparative Dev": { "DEVELOPMENTAL PATH - A SNAPSHOT VIEW": [], "DEMOGRAPHIC INDICATORS": [], "GROSS DOMESTIC PRODUCT AND SECTORS": [], "INDICATORS OF HUMAN DEVELOPMENT": [], "DEVELOPMENT STRATEGIES - AN APPRAISAL": [] }
+        }
+    },
+    "Statistics for Economics": {
+        tag: "stats-tag",
+        chapters: {
+            "Introduction (Stats)": {}, "Collection of Data": {}, "Organisation of Data": {},
+            "Presentation of Data": {}, "Measures of Central Tendency": {}, "Correlation": {},
+            "Index Numbers": {}, "Use of Statistical Tools": {}
+        }
+    },
+    "Mathematics": {
+        tag: "math-tag",
+        chapters: {
+            "Relations and Functions": {"1.2 Types of Relations":[], "1.3 Types of Functions":[], "1.4 Composition of Functions and Invertible Function":[], "1.5 Binary Operations":[]},
+            "Inverse Trigonometric Functions": {"2.2 Basic Concepts":[], "2.3 Properties of Inverse Trigonometric Functions":[]},
+            "Matrices": {"3.2 Matrix":[], "3.3 Types of Matrices":[], "3.4 Operations on Matrices":[], "3.5 Transpose of a Matrix":[], "3.6 Symmetric and Skew Symmetric Matrices":[], "3.7 Elementary Operation (Transformation) of a Matrix":[], "3.8 Invertible Matrices":[]},
+            "Determinants": {"4.2 Determinant":[], "4.3 Properties of Determinants":[], "4.4 Area of a Triangle":[], "4.5 Minors and Cofactors":[], "4.6 Adjoint and Inverse of a Matrix":[], "4.7 Applications of Determinants and Matrices":[]},
+            "Integrals": {"7.2 Integration as an Inverse Process of Differentiation":[], "7.3 Methods of Integration":[], "7.4 Integrals of some Particular Functions":[], "7.5 Integration by Partial Fractions":[], "7.6 Integration by Parts":[], "7.7 Definite Integral":[], "7.8 Fundamental Theorem of Calculus":[]},
+            "Linear Programming": {"12.2 Linear Programming Problem and its Mathematical Formulation":[], "12.3 Different Types of Linear Programming Problems":[]},
+            "Probability": {"13.2 Conditional Probability":[], "13.3 Multiplication Theorem on Probability":[], "13.4 Independent Events":[], "13.5 Bayes' Theorem":[], "13.6 Random Variables and its Probability Distributions":[], "13.7 Bernoulli Trials and Binomial Distribution":[]}
+        }
+    }
+};
+
+
+// --- MAIN SCRIPT ---
+document.addEventListener('DOMContentLoaded', function () {
+    let activeTimerInterval = null, activeTimerId = null, overviewChart;
+    let subjectWeightageChart = null, chapterWeightageChart = null;
+    let timerData = {}, checkboxData = {}, dailyLogData = {};
+    const today = new Date().toISOString().split('T')[0];
+
+    function initializeTimeChart() {
+        const ctx = document.getElementById('overviewChart').getContext('2d');
+        overviewChart = new Chart(ctx, {
+            type: 'bar', data: {
+                labels: ['Micro', 'Macro', 'Indian Eco', 'Stats', 'Maths'],
+                datasets: [{ label: 'Logged Hours', data: [0, 0, 0, 0, 0], backgroundColor: ['#FFD166', '#118AB2', '#06D6A0', '#073B4C', '#FF6B6B'], borderColor: '#073B4C', borderWidth: 1, borderRadius: 5, barThickness: 25 }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                scales: { x: { beginAtZero: true, grid: { display: false }, title: { display: true, text: 'Hours' } }, y: { grid: { display: false } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    function generateId(text) { return text.toLowerCase().replace(/[^a-z0-9]/g, '-'); }
+
+    function buildPyqHtml(pyqs) {
+        if (!pyqs || pyqs.length === 0) return '';
+        let html = `<details class="text-xs pyq-details"><summary class="font-semibold text-blue-600 hover:underline">Related PYQs</summary><div class="space-y-2 mt-2">`;
+        pyqs.forEach(item => {
+            html += `<div class="pyq-entry"><p><strong>${item.q}</strong><br><span class="pyq-desc">${item.desc}</span></p></div>`;
+        });
+        html += '</div></details>';
+        return html;
+    }
+
+    function buildNestedStructure(structure, chapterKey) {
+        let html = '<div class="space-y-1">';
+        for (const sectionTitle in structure) {
+            const subsections = structure[sectionTitle];
+            const sectionId = `cb-sec-${generateId(chapterKey)}-${generateId(sectionTitle)}`;
+            html += `<details class="text-sm section-details" data-id="${sectionId}">
+                        <summary class="font-semibold hover:bg-gray-100 p-1 rounded flex items-center gap-2">
+                            <input type="checkbox" id="${sectionId}" class="progress-checkbox"><span>${sectionTitle}</span>
+                        </summary>`;
+            
+            const sectionPyqs = (pyqData[chapterKey] || []).filter(q => q.subsection === sectionTitle);
+            if (sectionPyqs.length > 0) {
+                 html += `<div class="pl-8 mt-1">${buildPyqHtml(sectionPyqs)}</div>`;
+            }
+
+            if (Array.isArray(subsections) && subsections.length > 0) {
+                html += '<div class="space-y-1 mt-1 subsection-details">';
+                subsections.forEach(subsectionTitle => {
+                    const subsectionId = `${sectionId}-sub-${generateId(subsectionTitle)}`;
+                    const subsectionPyqs = (pyqData[chapterKey] || []).filter(q => q.subsection === subsectionTitle);
+                    html += `<div class="py-1">
+                                 <label class="p-1 flex items-center gap-2">
+                                     <input type="checkbox" id="${subsectionId}" class="progress-checkbox"><span>${subsectionTitle}</span>
+                                 </label>
+                                 <div class="pl-4">${buildPyqHtml(subsectionPyqs)}</div>
+                               </div>`;
+                });
+                html += '</div>';
+            }
+            html += '</details>';
+        }
+        html += '</div>';
+        return html;
+    }
+    
+    function injectContent() {
+        const container = document.getElementById('subject-container');
+        let html = '';
+        for (const subject in studyPlan) {
+            const subjectId = generateId(subject);
+            html += `<div class="card-gradient rounded-xl shadow-lg p-6" data-subject-id="${subjectId}">
+                        <div class="flex justify-between items-baseline mb-4">
+                            <h3 class="text-2xl font-bold flex items-center"><span class="${studyPlan[subject].tag} mr-2">${subject}</span></h3>
+                            <p class="text-gray-500 font-medium text-sm">Logged: <span class="subject-total-time font-bold text-base">00:00:00</span></p>
+                        </div>
+                        <ul class="space-y-2 text-sm">`;
+            
+            for (const chapter in studyPlan[subject].chapters) {
+                const chapterId = `cb-chp-${generateId(subject)}-${generateId(chapter)}`;
+                html += `<li data-task-id="${chapterId}">
+                            <details data-chapter="${chapter}">
+                                <summary class="flex justify-between w-full items-center hover:bg-gray-100 rounded p-1">
+                                    <span class="flex items-center gap-2"><input type="checkbox" id="${chapterId}" class="progress-checkbox"><span>${chapter}</span></span>
+                                </summary>
+                                <div class="pyq-content mt-2 pl-2 space-y-2"></div>
+                            </details>
+                           </li>`;
+            }
+            html += `</ul></div>`;
+        }
+        container.innerHTML = html;
+
+        document.querySelectorAll('details[data-chapter]').forEach(chapterDetail => {
+            const chapterKey = chapterDetail.dataset.chapter;
+            const contentDiv = chapterDetail.querySelector('.pyq-content');
+            const subjectKey = Object.keys(studyPlan).find(subj => Object.keys(studyPlan[subj].chapters).includes(chapterKey));
+            if (subjectKey) {
+                const chapterData = studyPlan[subjectKey].chapters[chapterKey];
+                const pyqsForChapter = pyqData[chapterKey] || [];
+                if (Object.keys(chapterData).length > 0) {
+                    contentDiv.innerHTML = buildNestedStructure(chapterData, chapterKey);
+                } else if (pyqsForChapter.length > 0) {
+                     contentDiv.innerHTML = buildPyqHtml(pyqsForChapter);
+                }
+            }
+        });
+        
+        document.querySelectorAll('li, details, label').forEach(el => {
+            const checkbox = el.querySelector(':scope > .progress-checkbox, :scope > span > .progress-checkbox, :scope > summary > span > .progress-checkbox');
+            if(!checkbox) return;
+            const elementId = checkbox.id;
+            
+            const summaryOrLabel = el.querySelector('summary, label');
+            if (summaryOrLabel && !summaryOrLabel.querySelector('.timer-btn')) {
+                 const timerControls = document.createElement('div');
+                 timerControls.className = 'flex items-center space-x-2 ml-auto';
+                 timerControls.innerHTML = `
+                    <span class="timer-display text-gray-500 text-xs font-mono">00:00:00</span>
+                    <button class="timer-btn" data-timer-id="${elementId}">
+                        <svg class="play-icon w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path></svg>
+                        <svg class="pause-icon w-4 h-4 text-red-600 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 4.5a.75.75 0 00-.75.75v10.5a.75.75 0 001.5 0V5.25A.75.75 0 005.75 4.5zm8.5 0a.75.75 0 00-.75.75v10.5a.75.75 0 001.5 0V5.25a.75.75 0 00-.75-.75z"></path></svg>
+                    </button>`;
+                 summaryOrLabel.appendChild(timerControls);
+            }
+        });
+    }
+    
+    const progressBar = document.getElementById('progressBar');
+    
+    function formatTime(totalSeconds) { return new Date((totalSeconds || 0) * 1000).toISOString().substr(11, 8); }
+    
+    function updateTotals() {
+        document.getElementById('dailyTotalTime').textContent = formatTime(dailyLogData[today] || 0);
+        document.querySelectorAll('[data-subject-id]').forEach(subjectCard => {
+            let totalSeconds = 0;
+            subjectCard.querySelectorAll('.progress-checkbox').forEach(cb => {
+                if(timerData[cb.id]) totalSeconds += timerData[cb.id];
+            });
+            subjectCard.querySelector('.subject-total-time').textContent = formatTime(totalSeconds);
+        });
+    }
+
+    function updateTimeChart() {
+        if (!overviewChart) return;
+        const subjectTotals = { micro: 0, macro: 0, dev: 0, stats: 0, maths: 0 };
+        for (const subject in studyPlan) {
+            const subjectId = generateId(subject);
+            let totalSeconds = 0;
+            const subjectCard = document.querySelector(`[data-subject-id="${subjectId}"]`);
+            if (subjectCard) {
+                subjectCard.querySelectorAll('.progress-checkbox').forEach(cb => {
+                    if(timerData[cb.id]) totalSeconds += timerData[cb.id];
+                });
+            }
+            if(subject.includes('Micro')) subjectTotals.micro = totalSeconds;
+            else if(subject.includes('Macro')) subjectTotals.macro = totalSeconds;
+            else if(subject.includes('Indian')) subjectTotals.dev = totalSeconds;
+            else if(subject.includes('Statistics')) subjectTotals.stats = totalSeconds;
+            else if(subject.includes('Mathematics')) subjectTotals.maths = totalSeconds;
+        }
+        overviewChart.data.datasets[0].data = [subjectTotals.micro/3600, subjectTotals.macro/3600, subjectTotals.dev/3600, subjectTotals.stats/3600, subjectTotals.maths/3600];
+        overviewChart.update();
+    }
+    
+    function updateDisplay() {
+        const allCheckboxes = document.querySelectorAll('.progress-checkbox');
+        const totalCheckboxes = allCheckboxes.length;
+        const checkedCount = Object.values(checkboxData).filter(Boolean).length;
+        const percentage = totalCheckboxes > 0 ? Math.round((checkedCount / totalCheckboxes) * 100) : 0;
+        progressBar.style.width = percentage + '%';
+        progressBar.textContent = percentage + '%';
+
+        allCheckboxes.forEach(checkbox => {
+            checkbox.checked = checkboxData[checkbox.id] || false;
+            const label = checkbox.closest('label, summary');
+            if (label) {
+                const textSpanContainer = label.querySelector('span');
+                if(textSpanContainer) textSpanContainer.classList.toggle('completed', checkbox.checked);
+            }
+        });
+        
+        document.querySelectorAll('.timer-display').forEach(display => {
+            const timerId = display.nextElementSibling.dataset.timerId;
+            display.textContent = formatTime(timerData[timerId] || 0);
+        });
+
+        updateTotals();
+        updateTimeChart();
+    }
+    
+    function saveState() {
+        localStorage.setItem('studyDashboardTimers', JSON.stringify(timerData));
+        localStorage.setItem('studyDashboardCheckboxes', JSON.stringify(checkboxData));
+        localStorage.setItem('studyDashboardDailyLog', JSON.stringify(dailyLogData));
+    }
+
+    function loadState() {
+        timerData = JSON.parse(localStorage.getItem('studyDashboardTimers')) || {};
+        checkboxData = JSON.parse(localStorage.getItem('studyDashboardCheckboxes')) || {};
+        dailyLogData = JSON.parse(localStorage.getItem('studyDashboardDailyLog')) || {};
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-GB');
+        updateDisplay();
+    }
+    
+    function handleTimerClick(event) {
+        event.stopPropagation();
+        // --- FIX START ---
+        // The original code used event.currentTarget, which was incorrect because the
+        // event listener is on the body. We need to find the closest '.timer-btn'
+        // to the element that was actually clicked (event.target).
+        const button = event.target.closest('.timer-btn');
+        if (!button) return; // Exit if a click happened nearby but not on the button
+        // --- FIX END ---
+        const timerId = button.dataset.timerId;
+
+        if (activeTimerId === timerId) {
+            clearInterval(activeTimerInterval); activeTimerId = null;
+            button.classList.remove('active');
+            button.querySelector('.play-icon').classList.remove('hidden');
+            button.querySelector('.pause-icon').classList.add('hidden');
+            saveState();
+        } else {
+            if (activeTimerInterval) {
+                const oldBtn = document.querySelector(`[data-timer-id="${activeTimerId}"]`);
+                if(oldBtn) {
+                   oldBtn.classList.remove('active');
+                   oldBtn.querySelector('.play-icon').classList.remove('hidden');
+                   oldBtn.querySelector('.pause-icon').classList.add('hidden');
+                }
+                clearInterval(activeTimerInterval);
+                saveState();
+            }
+            activeTimerId = timerId;
+            button.classList.add('active');
+            button.querySelector('.play-icon').classList.add('hidden');
+            button.querySelector('.pause-icon').classList.remove('hidden');
+            activeTimerInterval = setInterval(() => {
+                timerData[timerId] = (timerData[timerId] || 0) + 1;
+                dailyLogData[today] = (dailyLogData[today] || 0) + 1;
+                button.previousElementSibling.textContent = formatTime(timerData[timerId]);
+                updateTotals();
+                updateTimeChart();
+            }, 1000);
+        }
+    }
+
+    function handleCheckboxChange(event) {
+        const targetCheckbox = event.target;
+        if (!targetCheckbox.matches('.progress-checkbox')) return;
+        
+        if (targetCheckbox.closest('summary')) event.stopPropagation();
+
+        const isChecked = targetCheckbox.checked;
+        const container = targetCheckbox.closest('li, details, div.py-1');
+        
+        container.querySelectorAll('.progress-checkbox').forEach(cb => {
+            checkboxData[cb.id] = isChecked;
+        });
+
+        let currentElement = container;
+        while(currentElement) {
+            const parentDetails = currentElement.parentElement.closest('details');
+            if (!parentDetails) break;
+
+            const parentCheckbox = parentDetails.querySelector(':scope > summary .progress-checkbox');
+            const childCheckboxes = parentDetails.querySelectorAll('.pyq-content .progress-checkbox');
+            
+            const allChildrenChecked = Array.from(childCheckboxes).every(cb => checkboxData[cb.id]);
+
+            if (parentCheckbox) { checkboxData[parentCheckbox.id] = allChildrenChecked; }
+            currentElement = parentDetails;
+        }
+
+        saveState();
+        updateDisplay();
+    }
+
+    document.body.addEventListener('change', handleCheckboxChange);
+    document.body.addEventListener('click', e => {
+        const timerBtn = e.target.closest('.timer-btn');
+        if (timerBtn) {
+            handleTimerClick(e);
+        }
+    });
+    
+    window.addEventListener('beforeunload', () => { if (activeTimerInterval) { saveState(); }});
+    
+    injectContent();
+    initializeTimeChart();
+    loadState();
+    
+    const logo = document.querySelector('.dashboard-logo');
+    window.addEventListener('scroll', () => { logo.classList.toggle('scrolled', window.scrollY > 50); });
+
+    // --- WEIGHTAGE ANALYSIS LOGIC ---
+    function getPyqCounts() {
+        const subjectCounts = {};
+        const chapterCounts = {};
+
+        for(const subjectName in studyPlan){
+            subjectCounts[subjectName] = 0;
+            chapterCounts[subjectName] = {};
+            for(const chapterName in studyPlan[subjectName].chapters){
+                const count = (pyqData[chapterName] || []).length;
+                chapterCounts[subjectName][chapterName] = count;
+                subjectCounts[subjectName] += count;
+            }
+        }
+        return { subjectCounts, chapterCounts };
+    }
+
+    function renderSubjectWeightage() {
+        const { subjectCounts } = getPyqCounts();
+        const labels = Object.keys(subjectCounts);
+        const data = Object.values(subjectCounts);
+        
+        const ctx = document.getElementById('subjectWeightageChart').getContext('2d');
+        if(subjectWeightageChart) subjectWeightageChart.destroy();
+        subjectWeightageChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels.map(l => l.replace("Introductory ", "").replace("Development", "Dev.")),
+                datasets: [{
+                    label: '# of PYQs',
+                    data: data,
+                    backgroundColor: ['#FFD166', '#118AB2', '#06D6A0', '#073B4C', '#FF6B6B'],
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                onClick: (event, elements) => {
+                    if (elements.length > 0) {
+                        const clickedIndex = elements[0].index;
+                        const subjectName = labels[clickedIndex];
+                        renderChapterWeightage(subjectName);
+                    }
+                }
+            }
+        });
+    }
+
+    function renderChapterWeightage(subjectName) {
+        const { chapterCounts } = getPyqCounts();
+        const chapters = chapterCounts[subjectName];
+        const labels = Object.keys(chapters);
+        const data = Object.values(chapters);
+
+        document.getElementById('subject-weightage-view').classList.add('hidden');
+        document.getElementById('chapter-weightage-view').classList.remove('hidden');
+        document.getElementById('chapter-chart-title').innerText = `${subjectName} - Chapter Weightage`;
+
+        const ctx = document.getElementById('chapterWeightageChart').getContext('2d');
+        if(chapterWeightageChart) chapterWeightageChart.destroy();
+        chapterWeightageChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '# of PYQs',
+                    data: data,
+                    backgroundColor: studyPlan[subjectName].tag.includes('micro') ? '#FFD166' : studyPlan[subjectName].tag.includes('macro') ? '#118AB2' : studyPlan[subjectName].tag.includes('dev') ? '#06D6A0' : studyPlan[subjectName].tag.includes('stats') ? '#073B4C' : '#FF6B6B',
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true, maintainAspectRatio: false,
+                scales: { x: { beginAtZero: true } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    document.getElementById('back-to-subjects-btn').addEventListener('click', () => {
+        document.getElementById('chapter-weightage-view').classList.add('hidden');
+        document.getElementById('subject-weightage-view').classList.remove('hidden');
+    });
+
+    renderSubjectWeightage();
+});
+
+</script>
+</body>
+</html>

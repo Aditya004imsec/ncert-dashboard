@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iDC - IITians Doubt Counter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=League+Spartan:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .perspective {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .mentor-card-container {
+      transition: transform 0.3s ease-in-out;
+    }
+    .mentor-card-container:hover {
+      transform: scale(1.05);
+      z-index: 10;
+    }
+    .mentor-card {
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .group:hover .mentor-card {
+      transform: rotateY(180deg);
+    }
+
+    /* Keyboard Key Button */
+    .keyboard-key {
+      background-color: #073B4C;
+      border-radius: 6px;
+      padding: 0.4rem 1rem;
+      color: white;
+      font-weight: 500;
+      font-size: 0.875rem;
+      box-shadow: 0 2px #052a36;
+      transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+      cursor: pointer;
+      text-align: center;
+    }
+    .keyboard-key:hover {
+      background-color: #118AB2;
+    }
+    .keyboard-key:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 #052a36;
+    }
+
+    /* Smaller font sizes on mentor card back */
+    .mentor-card-back h4 {
+      font-size: 0.8rem; /* smaller heading */
+      margin-bottom: 0.25rem;
+    }
+    .mentor-card-back p {
+      font-size: 0.65rem; /* smaller text */
+      line-height: 1rem; /* tighter spacing */
+      margin-bottom: 0.25rem;
+    }
+    .mentor-card-back {
+      padding: 0.3rem !important; /* less padding */
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-gray-800">
+  <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+    <nav class="container mx-auto px-4 sm:px-6 py-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-4">
+          <!-- Simple 2D Logo -->
+          <div class="bg-[#aa4e4e] rounded-md p-2 w-10 h-10 flex items-center justify-center">
+            <span class="text-white font-bold text-lg" style="font-family: 'League Spartan', sans-serif;">iDC</span>
+          </div>
+          <span class="text-lg md:text-xl font-bold text-gray-700">IITians Doubt Counter</span>
+        </div>
+        <!-- Mobile Menu Button -->
+        <div class="md:hidden">
+          <button id="mobile-menu-button" class="text-gray-700 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+          </button>
+        </div>
+        <!-- Desktop Navigation Links -->
+        <div class="hidden md:flex items-center gap-4">
+          <a href="dashboard.html" class="keyboard-key">CUET Dashboard</a>
+          <a href="iit_jam_dashboard.html" class="keyboard-key">IIT-JAM Dashboard</a>
+          <a href="#" class="keyboard-key">GATE Dashboard</a>
+          <a href="#" class="keyboard-key">UGC-NET Dashboard</a>
+        </div>
+      </div>
+      <!-- Mobile Navigation Menu -->
+      <div id="mobile-menu" class="hidden md:hidden mt-4 space-y-2">
+        <a href="dashboard.html" class="keyboard-key block">CUET Dashboard</a>
+        <a href="iit_jam_dashboard.html" class="keyboard-key block">IIT-JAM Dashboard</a>
+        <a href="#" class="keyboard-key block">GATE Dashboard</a>
+        <a href="#" class="keyboard-key block">UGC-NET Dashboard</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container mx-auto p-4 sm:p-6 md:p-12">
+    <section class="text-center my-12 md:my-16">
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-[#073B4C] mb-4 leading-tight">Meet Your Mentors</h1>
+      <p class="text-base sm:text-lg text-gray-600 max-w-3xl mx-auto">
+        Guidance that AI can't give, from IITians who know your struggle. We've been through the grind, and we're here to guide you every step of the way.
+      </p>
+    </section>
+
+    <!-- Mentors Grid -->
+    <section class="grid grid-cols-3 gap-3 md:gap-6 lg:grid-cols-5">
+      <!-- Mentor 1 -->
+      <div class="group perspective mentor-card-container">
+        <div class="relative w-full h-[11rem] mentor-card preserve-3d">
+          <div class="absolute w-full h-full backface-hidden rounded-xl overflow-hidden shadow-2xl">
+            <!-- Corrected image path -->
+            <img src="aditya.jpg" alt="Aditya Yadav" class="w-full h-full object-cover">
+            <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent">
+              <h3 class="text-white text-lg font-bold">Aditya Yadav</h3>
+              <p class="text-yellow-200 text-sm">IIT Madras</p>
+            </div>
+          </div>
+          <div class="mentor-card-back absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-xl shadow-2xl flex flex-col justify-center items-center text-center">
+            <h4 class="text-[#073B4C] font-bold">Aditya Yadav</h4>
+            <p class="text-[#118AB2] font-semibold">IIT Madras, Economics</p>
+            <p class="text-gray-600">"An expert in micro and macroeconomics, focused on building strong conceptual foundations to tackle any question."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mentor 2 -->
+      <div class="group perspective mentor-card-container">
+        <div class="relative w-full h-[11rem] mentor-card preserve-3d">
+          <div class="absolute w-full h-full backface-hidden rounded-xl overflow-hidden shadow-2xl">
+            <!-- Corrected image path -->
+            <img src="vishal.jpg" alt="Vishal Raj" class="w-full h-full object-cover">
+            <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent">
+              <h3 class="text-white text-lg font-bold">Vishal Raj</h3>
+              <p class="text-yellow-200 text-sm">IIT Madras</p>
+            </div>
+          </div>
+          <div class="mentor-card-back absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-xl shadow-2xl flex flex-col justify-center items-center text-center">
+            <h4 class="text-[#073B4C] font-bold">Vishal Raj</h4>
+            <p class="text-[#118AB2] font-semibold">IIT Madras, Economics</p>
+            <p class="text-gray-600">"Specializes in Indian Economy and Development Economics, helping students connect theory with real-world examples."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mentor 3 -->
+      <div class="group perspective mentor-card-container">
+        <div class="relative w-full h-[11rem] mentor-card preserve-3d">
+          <div class="absolute w-full h-full backface-hidden rounded-xl overflow-hidden shadow-2xl">
+            <!-- Corrected image path -->
+            <img src="aniket.jpg" alt="Aniket Raj" class="w-full h-full object-cover">
+            <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent">
+              <h3 class="text-white text-lg font-bold">Aniket Raj</h3>
+              <p class="text-yellow-200 text-sm">IIT Madras</p>
+            </div>
+          </div>
+          <div class="mentor-card-back absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-xl shadow-2xl flex flex-col justify-center items-center text-center">
+            <h4 class="text-[#073B4C] font-bold">Aniket Raj</h4>
+            <p class="text-[#118AB2] font-semibold">IIT Madras, Economics</p>
+            <p class="text-gray-600">"Passionate about econometrics and mathematical economics, simplifying complex models for students."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mentor 4 -->
+      <div class="group perspective mentor-card-container">
+        <div class="relative w-full h-[11rem] mentor-card preserve-3d">
+          <div class="absolute w-full h-full backface-hidden rounded-xl overflow-hidden shadow-2xl">
+            <!-- Corrected image path -->
+            <img src="tushar.jpg" alt="Tushar Daila" class="w-full h-full object-cover">
+            <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent">
+              <h3 class="text-white text-lg font-bold">Tushar Daila</h3>
+              <p class="text-blue-200 text-sm">IIT Bombay</p>
+            </div>
+          </div>
+          <div class="mentor-card-back absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-xl shadow-2xl flex flex-col justify-center items-center text-center">
+            <h4 class="text-[#073B4C] font-bold">Tushar Daila</h4>
+            <p class="text-[#118AB2] font-semibold">IIT Bombay, Mathematics</p>
+            <p class="text-gray-600">"A master of quantitative techniques and problem-solving strategies to help students excel in mathematical sections."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mentor 5 -->
+      <div class="group perspective mentor-card-container">
+        <div class="relative w-full h-[11rem] mentor-card preserve-3d">
+          <div class="absolute w-full h-full backface-hidden rounded-xl overflow-hidden shadow-2xl">
+            <!-- Corrected image path -->
+            <img src="saloni.jpg" alt="Saloni Sharma" class="w-full h-full object-cover">
+            <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent">
+              <h3 class="text-white text-lg font-bold">Saloni Sharma</h3>
+              <p class="text-blue-200 text-sm">IIT Bombay</p>
+            </div>
+          </div>
+          <div class="mentor-card-back absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-xl shadow-2xl flex flex-col justify-center items-center text-center">
+            <h4 class="text-[#073B4C] font-bold">Saloni Sharma</h4>
+            <p class="text-[#118AB2] font-semibold">IIT Bombay, Statistics</p>
+            <p class="text-gray-600">"Makes statistics intuitive and easy to understand, focusing on data interpretation and statistical reasoning."</p>
+          </div>
+        </div>
+      </div>
+      <!-- Mentor 6 - New Tile -->
+      <div class="group perspective mentor-card-container">
+        <div class="relative w-full h-[11rem] mentor-card preserve-3d">
+          <div class="absolute w-full h-full backface-hidden rounded-xl overflow-hidden shadow-2xl">
+            <div class="w-full h-full flex items-center justify-center text-center p-4 bg-gray-100 border-2 border-dashed border-gray-300">
+              <span class="text-xl font-bold text-gray-500">Our mentor community is growing!</span>
+            </div>
+          </div>
+          <div class="mentor-card-back absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-xl shadow-2xl flex flex-col justify-center items-center text-center">
+            <h4 class="text-[#073B4C] font-bold">Join Us</h4>
+            <p class="text-gray-600">"We're always looking for new IITians to join our team. Help us expand our community and mentor the next generation!"</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advertisement Section -->
+    <section class="my-16 md:my-24">
+      <div class="bg-white rounded-2xl shadow-xl overflow-hidden md:flex items-center">
+        <div class="md:w-1/2 p-8 md:p-12 text-center md:text-left">
+          <h2 class="text-3xl md:text-4xl font-bold text-[#073B4C] mb-4 leading-tight">
+            Go Beyond Doubt Solving. Master Your Prep.
+          </h2>
+          <p class="text-gray-600 text-lg mb-8">
+            We provide more than just answers. Get a fully detailed, chapter-by-chapter, and topic-by-topic study plan crafted by IITians. We show you exactly what to study, how to approach it, and which PYQs to solve at every stage. Learn the art of structured preparation and turn your hard work into top ranks.
+          </p>
+          <a href="login.html" class="inline-block bg-[#073B4C] text-white font-bold py-3 px-8 rounded-lg text-lg hover:bg-[#118AB2] transition-colors duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1">
+            Login
+          </a>
+        </div>
+        <div class="md:w-1/2 h-64 md:h-auto">
+          <!-- Corrected image path -->
+          <img src="login.jpg" alt="Students studying" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center py-8 mt-12 md:mt-16 bg-white">
+    <p class="text-gray-500 text-sm">&copy; 2025 iDC - IITians Doubt Counter. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const mobileMenuButton = document.getElementById('mobile-menu-button');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
