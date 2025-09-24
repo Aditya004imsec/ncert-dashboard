@@ -29,9 +29,29 @@
 
         details > summary { list-style: none; cursor: pointer; }
         details > summary::-webkit-details-marker { display: none; }
-        .pyq-entry { border-left: 3px solid #118AB2; padding: 0.5rem 0.75rem; background-color: #f0f9ff; border-radius: 4px; font-size: 0.8rem; line-height: 1.4; }
-        .pyq-entry strong { color: #073B4C; }
-        .pyq-desc strong { color: #118AB2; } 
+        .pyq-entry { 
+            border-left: 3px solid #118AB2; 
+            padding: 0.75rem; 
+            background-color: #f0f9ff; 
+            border-radius: 4px; 
+            font-size: 0.9rem; 
+            line-height: 1.5; 
+        }
+        .pyq-entry .full-question { color: #073B4C; }
+        .pyq-entry .concept { margin-top: 0.5rem; font-size: 0.8rem; color: #4b5563; }
+        .pyq-entry .concept b { color: #0c4a6e; }
+
+        /* --- UPDATED: Button Style --- */
+        .solution-btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            margin-top: 0.75rem; padding: 0.25rem 0.75rem;
+            font-size: 0.8rem; font-weight: 600;
+            background-color: #e0f2fe; color: #0c4a6e;
+            border: 1px solid #bae6fd; border-radius: 9999px;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .solution-btn:hover { background-color: #bae6fd; color: #073B4C; }
+
         .progress-checkbox { min-width: 1rem; min-height: 1rem; }
         .completed > span:first-child, .completed { text-decoration: line-through; color: #9ca3af; }
         .section-details, .pyq-details { padding-left: 1.25rem; }
@@ -83,10 +103,8 @@
     </section>
 
     <main class="space-y-8" id="subject-container">
-        <!-- Subject cards will be injected here by JavaScript -->
-    </main>
+        </main>
 
-    <!-- PYQ Weightage Section -->
     <section id="weightage-section" class="mt-12 bg-white rounded-xl shadow-lg p-6">
          <header class="text-center mb-6">
             <h2 class="text-3xl md:text-4xl font-bold text-[#073B4C] mb-2">PYQ Weightage Analysis</h2>
@@ -113,23 +131,81 @@
 <script>
 // --- DATA STRUCTURES ---
 const pyqData = {
-    "National Income": [ { id: "q2", q: "Q.2 (Core Inflation)", desc: "Based on Goods and Prices...", subsection: "2.4 Goods and Prices" }, { id: "q13", q: "Q.13 (GDP Calculation)", desc: "Tests the core concepts of what is included/excluded from GDP...", subsection: "2.2.1 The Product or Value Added Method" }, { id: "q21", q: "Q.21 (Residential Investment)", desc: "An application based on the concept of investment...", subsection: "2.1 Some Basic Concepts of Macroeconomics" }, { id: "q26", q: "Q.26 (Inventory Changes)", desc: "Directly relates to unintended inventory changes...", subsection: "2.1 Some Basic Concepts of Macroeconomics" } ],
-    "Money & Banking": [ { id: "q4", q: "Q.4 & Q.7 (Theories of Demand for Money)", desc: "While NCERT focuses on Keynes, these questions require knowledge of other historical theories...", subsection: "3.2.1 The Transaction Motive" }, { id: "q27", q: "Q.27 & Q.54 (Monetary Aggregates)", desc: "Directly tests the definitions and liquidity of M1, M2, M3, M4.", subsection: "3.3.1 Legal Definitions: Narrow and Broad Money" }, { id: "q48", q: "Q.48 (Statutory Liquidity Requirement - SLR)", desc: "Tests the components of SLR...", subsection: "3.3.3 Instruments of Monetary Policy and the Reserve Bank of India" }, { id: "q49", q: "Q.49 (Keynesian Interest Rate)", desc: "Based on the concept where the interest rate equates money supply and demand.", subsection: "3.2.2 The Speculative Motive" }, { id: "q63", q: "Q.63 (Liabilities of Commercial Banks)", desc: "Based on the balance sheet concepts of commercial banks...", subsection: "3.3.2 Money Creation by the Banking System" }, { id: "q66", q: "Q.66 (Money Multiplier)", desc: "Tests the properties and formula of the money multiplier.", subsection: "3.3.2 Money Creation by the Banking System" } ],
-    "Income Determination": [ { id: "q19", q: "Q.19 (Effect of Taxes on Multiplier)", desc: "An application of the Keynesian multiplier...", subsection: "4.3.3 The Multiplier Mechanism" }, { id: "q32", q: "Q.32 (Balanced Budget Multiplier)", desc: "A direct question on a specific case of the Keynesian multiplier.", subsection: "4.3.3 The Multiplier Mechanism" }, { id: "q53", q: "Q.53 (Life Cycle Theory of Consumption)", desc: "An advanced theory that builds upon the basic consumption function...", subsection: "4.3 The Short Run Fixed Price Analysis of the Product Market" }, { id: "q56", q: "Q.56 (IS Curve)", desc: "The IS curve represents goods market equilibrium...", subsection: "4.3 The Short Run Fixed Price Analysis of the Product Market" } ],
-    "Government Budget": [ { id: "q15", q: "Q.15 (Government Deficits)", desc: "Tests knowledge of deficit types.", subsection: "5.1.3 Measures of Government Deficit" }, { id: "q64", q: "Q.64 (Public vs. Private Goods)", desc: "Based on the characteristics of public goods.", subsection: "5. The Government: Functions and Scope" } ],
-    "Open Economy": [ { id: "q23", q: "Q.23 (Current Account Surplus)", desc: "Concept from the Balance of Payments...", subsection: "6.1 The Balance of Payments" }, { id: "q40", q: "Q.40 (Foreign Exchange Concepts)", desc: "Tests practical forex terms...", subsection: "6.2 The Foreign Exchange Market" }, { id: "q69", q: "Q.69 (Balance of Payments Accounts)", desc: "Tests where specific transactions are recorded.", subsection: "6.1 The Balance of Payments" } ],
-    "Consumer Behaviour": [ { id: "q3", q: "Q.3 (Utility Maximization)", desc: "A direct application of the principles of consumer equilibrium.", subsection: "2.3 Optimal Choice of the Consumer" }, { id: "q9", q: "Q.9 (Expenditure Function)", desc: "An advanced topic derived from the principles of utility maximization...", subsection: "2.3 Optimal Choice of the Consumer" }, { id: "q55", q: "Q.55 (Shifts in Demand)", desc: "Tests the factors that shift the demand curve...", subsection: "2.4.2 Normal and Inferior Goods" }, { id: "q71", q: "Q.71 (Consumer Surplus)", desc: "The concept is from this chapter, but calculation requires integration...", subsection: "2.3 Optimal Choice of the Consumer" } ],
-    "Perfect Competition": [ { id: "q17", q: "Q.17 (Perfect Competition)", desc: "Tests the conditions of equilibrium in a perfectly competitive market.", subsection: "4.3 Profit Maximisation" } ],
-    "Non-Competitive Markets": [ { id: "q38", q: "Q.38 (Monopolistic Competition)", desc: "Tests the key features of monopolistic competition.", subsection: "6.2.1 Monopolistic Competition" }, { id: "q75", q: "Q.75 (Kinked Demand Curve)", desc: "A model to explain price rigidity in an oligopoly...", subsection: "6.2.2 How do Firms behave in Oligopoly?" } ],
-    "Rural Development": [ { id: "q41", q: "Q.41 (Landholding Patterns)", desc: "The classification of farmers is part of this topic.", subsection: "CREDIT AND MARKETING IN RURAL AREAS" } ],
-    "Comparative Dev": [ { id: "q39", q: "Q.39 (Dependency Ratio)", desc: "A demographic indicator...", subsection: "DEMOGRAPHIC INDICATORS" } ],
-    "Collection of Data": [{ id: "q62", q: "Q.62 (Sampling Methods)", desc: "This question distinguishes between random (Cluster) and non-random sampling methods." }],
-    "Measures of Central Tendency": [ { id: "q6", q: "Q.6 (Geometric Mean)", desc: "A key statistical average discussed in this chapter." }, { id: "q45", q: "Q.45 (Skewness - Mean, Median, Mode)", desc: "Directly tests the relationship between these three measures to determine skewness." }, { id: "q72", q: "Q.72 (Measures of Central Tendency)", desc: "A direct matching question on the formulas for different types of means." } ],
-    "Correlation": [ { id: "q35", q: "Q.35 (Coefficient of Determination - R²)", desc: "Directly related to the coefficient of correlation (r), as R² = r²." }, { id: "q51", q: "Q.51 (Correlation Analysis)", desc: "Tests a key theoretical property of correlation taught in this chapter." }, { id: "q73", q: "Q.73 (Linear Regression Model)", desc: "Regression is the next step after correlation. This question tests the definition of a linear model." } ],
-    "Matrices": [ { id: "q20", q: "Q.20 (Symmetric Matrices)", desc: "Directly tests matrix properties.", subsection: "3.6 Symmetric and Skew Symmetric Matrices"}, { id: "q31", q: "Q.31 (Matrix Multiplication)", desc: "A fundamental calculation.", subsection: "3.4 Operations on Matrices"} ],
-    "Integrals": [{ id: "q14", q: "Q.14 (Total Cost from Marginal Cost)", desc: "A classic application of integration to find a total function from a marginal function.", subsection: "7.2 Integration as an Inverse Process of Differentiation" }],
-    "Linear Programming": [{ id: "q30", q: "Q.30 (Linear Programming)", desc: "Asks for the sequence of solving an LPP graphically.", subsection: "12.2 Linear Programming Problem and its Mathematical Formulation" }],
-    "Probability": [ { id: "q5", q: "Q.5 (Probability Distribution)", desc: "A direct application of probability distributions.", subsection: "13.6 Random Variables and its Probability Distributions" }, { id: "q10", q: "Q.10 (Expected Value)", desc: "A direct calculation of the mean of a random variable.", subsection: "13.6 Random Variables and its Probability Distributions" } ]
+    "National Income": [
+        { id: "q2", fullQuestion: "<b>Q.2:</b> Which of the following is excluded from headline inflation to arrive at core inflation?<br>1. Energy prices<br>2. Gold prices<br>3. Automobile prices<br>4. Share prices", concept: "<b>Concept:</b> Definition of Core Inflation. It is calculated by excluding volatile components like food and energy prices from headline inflation.", subsection: "2.4 Goods and Prices" },
+        { id: "q13", fullQuestion: "<b>Q.13:</b> Which of the following is not considered in the calculation of GDP?<br>1. Inventory stock<br>2. Wages<br>3. Brokerage/commission on purchasing second-hand goods<br>4. Sale/purchase of second-hand goods", concept: "<b>Concept:</b> Scope of GDP calculation. GDP includes only goods and services produced in the current period. The sale of second-hand goods is a transfer of assets, not new production, and is excluded.", subsection: "2.2.1 The Product or Value Added Method" },
+        { id: "q21", fullQuestion: "<b>Q.21:</b> Which of the following is not correct about residential investment?<br>1. It depends on the net real return obtained by owning housing.<br>2. The combination of high nominal interest rates and high inflation strongly encourages housing investment.<br>3. The demand for housing is insensitive to the nominal interest rate.<br>4. The cost of owning a house rises almost proportionately with the real interest rate.", concept: "<b>Concept:</b> Determinants of Residential Investment. It is primarily influenced by the real interest rate, not the nominal interest rate.", subsection: "2.1 Some Basic Concepts of Macroeconomics" },
+        { id: "q26", fullQuestion: "<b>Q.26:</b> One of the conditions for national income or output to be in equilibrium is that the desired investment (I) must equal the realised investment (Ir). If I > Ir, the difference results in...<br>1. unintended inventory accumulation<br>2. unintended inventory shortfall<br>3. no change in inventory stock<br>4. increasing tax rate", concept: "<b>Concept:</b> Macroeconomic Equilibrium and Inventories. When planned investment exceeds actual (realised) investment, firms have sold more than they produced, leading to an unintended decrease in inventories.", subsection: "2.1 Some Basic Concepts of Macroeconomics" }
+    ],
+    "Money & Banking": [
+        { id: "q4", fullQuestion: "<b>Q.4 & Q.7:</b> Arrange the following theories in chronological order starting from oldest to latest: (A) Keynesian Theory of Demand for Money (B) Quantity Theory of Money (C) Cambridge Cash Balance Approach (D) Modern Quantity Theory of Money", concept: "<b>Concept:</b> Evolution of Monetary Theory. This tests the historical sequence of major theories on the demand for money, starting from the classical Quantity Theory to Friedman's modern version.", subsection: "3.2.1 The Transaction Motive" },
+        { id: "q27", fullQuestion: "<b>Q.27 & Q.54:</b> Arrange the following components of monetary aggregates in descending order as per their liquidity: (A) currency notes (B) demand deposits (C) time deposits (D) money market mutual fund<br>---<br><b>Q.54:</b> Match Measures of Money Supply (M1, M2, M3, M4) with their components.", concept: "<b>Concept:</b> Monetary Aggregates (M1, M2, M3, M4) and Liquidity. These questions test the definitions of different measures of money supply and the concept of liquidity, which is the ease of converting an asset into cash.", subsection: "3.3.1 Legal Definitions: Narrow and Broad Money" },
+        { id: "q48", fullQuestion: "<b>Q.48:</b> Commercial banks in India are subject to a statutory liquidity requirement (SLR). Which of the following is not part of the SLR?<br>1. Required reserves.<br>2. Treasury bill<br>3. Unencumbered government and other approved securities.<br>4. Current account balances with other banks.", concept: "<b>Concept:</b> Statutory Liquidity Requirement (SLR). This tests the understanding of assets that qualify for SLR, which commercial banks must maintain as a percentage of their net demand and time liabilities.", subsection: "3.3.3 Instruments of Monetary Policy and the Reserve Bank of India" },
+        { id: "q49", fullQuestion: "<b>Q.49:</b> In the Keynesian framework, determination of an equilibrium interest rate also implies...<br>(A) the rate that equates the supply of and the demand for bonds.<br>(B) the rate that equates the supply of money with the demand for money.", concept: "<b>Concept:</b> Keynesian Liquidity Preference Theory. The equilibrium interest rate is determined in the money market where the demand for money (liquidity preference) equals the supply of money. By Walras's Law, equilibrium in the money market implies equilibrium in the bond market.", subsection: "3.2.2 The Speculative Motive" },
+        { id: "q63", fullQuestion: "<b>Q.63:</b> Which of the following does not constitute liabilities of commercial banks in India?<br>1. Paid-up capital and reserves<br>2. Time and demand deposits<br>3. Money at call and short notice<br>4. Borrowings", concept: "<b>Concept:</b> Commercial Bank Balance Sheet. Paid-up capital and reserves are part of the bank's net worth or equity, not a liability owed to outsiders like deposits or borrowings.", subsection: "3.3.2 Money Creation by the Banking System" },
+        { id: "q66", fullQuestion: "<b>Q.66:</b> Which of the following statements are correct about the money multiplier?<br>(A) It is the ratio of the stock of money to the stock of high powered money.<br>(C) Its value depends on the reserve ratio and currency-deposit ratio.<br>(D) It is inversely related to the reserve ratio.", concept: "<b>Concept:</b> Money Multiplier. This tests the definition, determinants (currency-deposit ratio and reserve ratio), and properties of the money multiplier.", subsection: "3.3.2 Money Creation by the Banking System" }
+    ],
+    "Income Determination": [
+        { id: "q19", fullQuestion: "<b>Q.19:</b> Which of the following is not correct about the effect of taxes on income and output?<br>1. Income taxes lower the multiplier effect.<br>2. Inclusion of taxes makes the aggregate demand curve steeper and hence increases the multiplier.<br>3. Income taxes reduce the induced increase of consumption out of changes in income<br>4. Swings in investment demand have a smaller effect on output when automatic stabilizers such as proportional income tax are in place.", concept: "<b>Concept:</b> Fiscal Policy Multiplier. Proportional income taxes act as an automatic stabilizer by reducing the marginal propensity to consume out of total income, thereby making the aggregate demand curve flatter and reducing the value of the multiplier.", subsection: "4.3.3 The Multiplier Mechanism" },
+        { id: "q32", fullQuestion: "<b>Q.32:</b> In the context of the Keynesian concept of a multiplier, a $1 increase in government spending financed by a $1 increase in taxes will cause equilibrium income to...<br>1. unchanged<br>2. increased by $1<br>3. to change depending on the value of the marginal propensity to consume<br>4. decrease by $1", concept: "<b>Concept:</b> Balanced Budget Multiplier. This is a special case where an equal increase in government spending and taxes leads to an equal increase in national income. The value of the balanced budget multiplier is 1.", subsection: "4.3.3 The Multiplier Mechanism" },
+        { id: "q53", fullQuestion: "<b>Q.53:</b> Life cycle theory of consumption postulates that...<br>(D) It emphasizes how to maintain a stable standard of living over the course of life.", concept: "<b>Concept:</b> Life-Cycle Hypothesis of Consumption. This theory suggests individuals plan their consumption and savings over their lifetime to maintain a stable standard of living, saving during their working years to fund retirement.", subsection: "4.3 The Short Run Fixed Price Analysis of the Product Market" },
+        { id: "q56", fullQuestion: "<b>Q.56:</b> Which of the following statements are correct about the IS curve?<br>(B) It is negatively sloped.<br>(D) An increase in government purchases shifts the IS curve to the right.", concept: "<b>Concept:</b> The IS Curve. It represents all combinations of interest rates and income levels where the goods market is in equilibrium. It is downward sloping and shifts right with expansionary fiscal policy (like increased government spending).", subsection: "4.3 The Short Run Fixed Price Analysis of the Product Market" }
+    ],
+    "Government Budget": [
+        { id: "q15", fullQuestion: "<b>Q.15:</b> Match List-I (Types of Deficit) with List-II (Level as % of GDP for FY2021).", concept: "<b>Concept:</b> Measures of Government Deficit. This tests the knowledge of different types of deficits (Revenue, Fiscal, Primary) and their relative magnitudes.", subsection: "5.1.3 Measures of Government Deficit" },
+        { id: "q64", fullQuestion: "<b>Q.64:</b> Which of the following statements are correct about the contrast between pure public and pure private goods?<br>(A) The total provision of pure private goods is the sum of private consumption, whereas the total provision of pure public goods is equal between individuals.<br>(B) The consumer in general pays the same prices and consumes different quantities... of pure private goods.<br>(C) The consumer pays different prices and consumes the same quantity... of pure public goods.", concept: "<b>Concept:</b> Public vs. Private Goods. This question tests the core characteristics of non-rivalry and non-excludability for public goods, contrasting them with the rivalrous and excludable nature of private goods.", subsection: "5. The Government: Functions and Scope" }
+    ],
+    "Open Economy": [
+        { id: "q23", fullQuestion: "<b>Q.23:</b> In which of the following year India had a surplus in its current account?<br>1. 2018-19<br>2. 2019-20<br>3. 2020-21<br>4. 2021-22", concept: "<b>Concept:</b> Balance of Payments Data. This is a fact-based question about India's current account balance in recent years, specifically the surplus recorded during the pandemic year.", subsection: "6.1 The Balance of Payments" },
+        { id: "q40", fullQuestion: "<b>Q.40:</b> Match List-I (Concepts: Swaps, Forward Transaction, Futures, Hedging) with List-II (Their meaning).", concept: "<b>Concept:</b> Foreign Exchange Market Instruments. This question tests the definitions of various financial instruments and strategies used in the foreign exchange market.", subsection: "6.2 The Foreign Exchange Market" },
+        { id: "q69", fullQuestion: "<b>Q.69:</b> Expenditure towards the maintenance of embassies and diplomatic missions are included in which of the following account of the balance of payments.<br>1. Current Account<br>2. Capital Account<br>3. Official Reserves Account<br>4. Errors and Omissions Account", concept: "<b>Concept:</b> Balance of Payments Accounting. Government expenditure abroad, such as for embassies, is treated as a government transaction (G) and is recorded in the current account.", subsection: "6.1 The Balance of Payments" }
+    ],
+    "Consumer Behaviour": [
+        { id: "q3", fullQuestion: "<b>Q.3:</b> An individual's utility function for two goods milk (M) and butter (B) is given as U(M,B) = 5M - 10B and the cost of each unit of the two goods is Rs 1 and the individuals weekly budget is Rs 5. Find the individual's utility maximizing choice.", concept: "<b>Concept:</b> Utility Maximization with Perfect Substitutes. Since the utility function is linear, the goods are perfect substitutes. The consumer will spend their entire budget on the good that provides the higher marginal utility per rupee.", subsection: "2.3 Optimal Choice of the Consumer" },
+        { id: "q9", fullQuestion: "<b>Q.9:</b> Which of the following are applicable to the individual's expenditure function?<br>(C) it is non-decreasing in prices.<br>(D) it is concave in prices", concept: "<b>Concept:</b> Properties of the Expenditure Function. This advanced topic tests the mathematical properties of the expenditure function, which gives the minimum expenditure required to reach a certain utility level.", subsection: "2.3 Optimal Choice of the Consumer" },
+        { id: "q55", fullQuestion: "<b>Q.55:</b> The decision by consumers to buy larger quantities of a good at each possible price can not be caused by...<br>1. an increase in the number of buyers<br>2. a favourable change in the consumer tastes<br>3. consumer expectation that the prices will be higher in the future<br>4. rising incomes if it is an inferior good.", concept: "<b>Concept:</b> Shifts in the Demand Curve. An increase in income causes the demand for an inferior good to decrease (shift left), not increase (shift right). All other options cause a rightward shift.", subsection: "2.4.2 Normal and Inferior Goods" },
+        { id: "q71", fullQuestion: "<b>Q.71:</b> If the demand function is given as P = 110 - Q² and market equilibrium is attained at P₀=29 and Q₀=9, calculate the consumer surplus.", concept: "<b>Concept:</b> Calculating Consumer Surplus. Consumer surplus is the area under the demand curve and above the price line. This requires calculating the definite integral of the demand function from 0 to the equilibrium quantity, and subtracting the total expenditure.", subsection: "2.3 Optimal Choice of the Consumer" }
+    ],
+    "Perfect Competition": [
+        { id: "q17", fullQuestion: "<b>Q.17:</b> Which of the following does not hold at the equilibrium price and quantity in a perfectly competitive market?<br>1. total surplus gets maximised<br>2. marginal benefit equals marginal cost<br>3. minimum willingness to pay equals minimum acceptable price<br>4. all competitive equilibria are Pareto optimal.", concept: "<b>Concept:</b> Efficiency in Perfect Competition. In equilibrium, the marginal consumer's willingness to pay equals the market price, and the marginal producer's acceptable price also equals the market price. The statement 'minimum willingness to pay equals minimum acceptable price' is not necessarily true.", subsection: "4.3 Profit Maximisation" }
+    ],
+    "Non-Competitive Markets": [
+        { id: "q38", fullQuestion: "<b>Q.38:</b> Which of the following are correct in the context of monopolistic competition?<br>(A) monopolistic competitive firms may earn economic profits or incur losses in the short-run.<br>(C) the firms may strive to increase the demand for its product through product development and advertising.<br>(D) consumers benefit from the wide variety of product choices that monopolistic competition provides.", concept: "<b>Concept:</b> Features of Monopolistic Competition. This tests the key characteristics, including short-run profitability, product differentiation, advertising, and long-run efficiency (or lack thereof).", subsection: "6.2.1 Monopolistic Competition" },
+        { id: "q75", fullQuestion: "<b>Q.75:</b> The Kinked demand curve model can explain...<br>(C) the price rigidity in the face of changing costs and of high rivalry.<br>(D) the implications for the volume of output owing to changing market demand.", concept: "<b>Concept:</b> Kinked Demand Curve Model in Oligopoly. This model is used to explain why prices in oligopolistic markets tend to be stable (rigid) even when costs change.", subsection: "6.2.2 How do Firms behave in Oligopoly?" }
+    ],
+    "Rural Development": [
+        { id: "q41", fullQuestion: "<b>Q.41:</b> With respect to the landholding pattern in India 'medium' farmers refer to those who have a landholding in the range of...<br>1. 1 to 2 hectares<br>2. 2 to 4 hectares<br>3. 4 to 10 hectares<br>4. 10 to 15 hectares", concept: "<b>Concept:</b> Classification of Farmers by Landholding Size. This is a factual question based on the official classification of farmers in India.", subsection: "CREDIT AND MARKETING IN RURAL AREAS" }
+    ],
+    "Comparative Dev": [
+        { id: "q39", fullQuestion: "<b>Q.39:</b> Match List-I (Name of State) with List-II (Dependency Ratio for 2023-24).", concept: "<b>Concept:</b> Demographic Indicators (Dependency Ratio). This tests the understanding of the dependency ratio and its variation across different Indian states.", subsection: "DEMOGRAPHIC INDICATORS" }
+    ],
+    "Collection of Data": [
+        { id: "q62", fullQuestion: "<b>Q.62:</b> Which of the following is not a type of non-random sampling?<br>1. Convenience sampling<br>2. Cluster sampling<br>3. Quota sampling<br>4. Snowball sampling", concept: "<b>Concept:</b> Sampling Methods. This question tests the ability to distinguish between random (probability) sampling methods like cluster sampling and non-random (non-probability) methods like convenience, quota, and snowball sampling." }
+    ],
+    "Measures of Central Tendency": [
+        { id: "q6", fullQuestion: "<b>Q.6:</b> What is the geometric mean of 2, 4 and 8?", concept: "<b>Concept:</b> Calculation of Geometric Mean. The geometric mean is the nth root of the product of n numbers. Here, it is the cube root of (2 * 4 * 8)." },
+        { id: "q45", fullQuestion: "<b>Q.45:</b> Match List-I (Nature of Skewness for a Distribution) with List-II (Relationship between Arithmetic Mean (AM), Median and Mode).", concept: "<b>Concept:</b> Skewness and its Relation to Mean, Median, and Mode. For a positively skewed distribution, Mean > Median > Mode. For a negatively skewed distribution, Mean < Median < Mode. For a symmetric distribution, Mean = Median = Mode." },
+        { id: "q72", fullQuestion: "<b>Q.72:</b> Match List-I (Concepts: Weighted Mean, Grand Mean, Harmonic Mean, Geometric Mean) with List-II (Formula).", concept: "<b>Concept:</b> Formulas for Measures of Central Tendency. A direct test of knowledge of the mathematical formulas for different types of averages." }
+    ],
+    "Correlation": [
+        { id: "q35", fullQuestion: "<b>Q.35:</b> Coefficient of determination measures...<br>(C) the explained sum of squares as a proportion of the total sum of squares<br>(D) how well the sample regression fits the data.", concept: "<b>Concept:</b> Coefficient of Determination (R²). R-squared measures the proportion of the variance in the dependent variable that is predictable from the independent variable(s)." },
+        { id: "q51", fullQuestion: "<b>Q.51:</b> In correlation analysis, the two variables...<br>1. Are treated with distinction.<br>2. Are treated differently based on individual characteristics.<br>3. Are treated symmetrically.<br>4. Are regressed.", concept: "<b>Concept:</b> Nature of Correlation Analysis. Correlation measures the degree of association between two variables without implying causality. The correlation between X and Y is the same as the correlation between Y and X, hence they are treated symmetrically." },
+        { id: "q73", fullQuestion: "<b>Q.73:</b> Linear regression model is...<br>1. linear in explanatory variables but may not be linear in parameters<br>2. non-linear in parameters and must be linear in variables<br>3. linear in parameters and must be linear in variables<br>4. linear in parameters and may be linear in variables", concept: "<b>Concept:</b> Definition of a Linear Regression Model. The 'linear' in linear regression refers to the model being linear in its parameters, not necessarily in its variables." }
+    ],
+    "Matrices": [
+        { id: "q20", fullQuestion: "<b>Q.20:</b> If A and B are symmetric matrices of the same order, which one of the following is not correct?<br>1. A + B is a symmetric matrix.<br>2. AB + BA is a symmetric matrix.<br>3. A + Aᵀ and B + Bᵀ are symmetric matrices.<br>4. AB - BA is a symmetric matrix.", concept: "<b>Concept:</b> Properties of Symmetric Matrices. The product of two symmetric matrices is not necessarily symmetric. AB - BA is skew-symmetric, not symmetric.", subsection: "3.6 Symmetric and Skew Symmetric Matrices"},
+        { id: "q31", fullQuestion: "<b>Q.31:</b> Given the two matrices A = [[1, 3], [2, 8], [4, 0]] and B = [[5], [9]], Find AB.", concept: "<b>Concept:</b> Matrix Multiplication. This is a fundamental test of the procedure for multiplying matrices, requiring compatible dimensions.", subsection: "3.4 Operations on Matrices"}
+    ],
+    "Integrals": [
+        { id: "q14", fullQuestion: "<b>Q.14:</b> If the marginal cost of a firm is given as C'(Q) = 2e^(0.2Q) and if the fixed cost is 75, find the total cost function.", concept: "<b>Concept:</b> Finding Total Cost from Marginal Cost via Integration. Total Cost is the integral of the Marginal Cost function. The fixed cost represents the constant of integration.", subsection: "7.2 Integration as an Inverse Process of Differentiation" }
+    ],
+    "Linear Programming": [
+        { id: "q30", fullQuestion: "<b>Q.30:</b> Arrange the following steps in the proper sequence concerning the solution of a linear programming problem.<br>(A) Graph each constraint...<br>(B) Find the feasible region...<br>(C) Superimpose contours of the objective function...<br>(D) Construct a graph...", concept: "<b>Concept:</b> Graphical Method of Solving LPP. This tests the procedural knowledge of solving a Linear Programming Problem graphically, from setting up the axes to finding the optimal point.", subsection: "12.2 Linear Programming Problem and its Mathematical Formulation" }
+    ],
+    "Probability": [
+        { id: "q5", fullQuestion: "<b>Q.5:</b> If the probability function for a random variable x is given as f(x) = (x+3)/15 when x = 1, 2 and 3. Find the sum of the values of the probability distribution for x.", concept: "<b>Concept:</b> Property of Probability Distributions. A fundamental property of any probability distribution is that the sum of probabilities for all possible outcomes must equal 1.", subsection: "13.6 Random Variables and its Probability Distributions" },
+        { id: "q10", fullQuestion: "<b>Q.10:</b> Suppose that the random variable X takes on the values: -1, 0, and 2 with probabilities 1/8, 3/8, and 4/8 respectively. Find the expected value of X.", concept: "<b>Concept:</b> Calculating Expected Value. The expected value (or mean) of a discrete random variable is the weighted average of the possible values, where the weights are their probabilities.", subsection: "13.6 Random Variables and its Probability Distributions" }
+    ]
 };
 const studyPlan = {
     "Introductory Microeconomics": {
@@ -216,11 +292,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function generateId(text) { return text.toLowerCase().replace(/[^a-z0-9]/g, '-'); }
 
+    // --- UPDATED: Function to build PYQ HTML with new button ---
     function buildPyqHtml(pyqs) {
         if (!pyqs || pyqs.length === 0) return '';
-        let html = `<details class="text-xs pyq-details"><summary class="font-semibold text-blue-600 hover:underline">Related PYQs</summary><div class="space-y-2 mt-2">`;
+        let html = `<details class="text-xs pyq-details"><summary class="font-semibold text-blue-600 hover:underline">Related PYQs</summary><div class="space-y-3 mt-2">`;
         pyqs.forEach(item => {
-            html += `<div class="pyq-entry"><p><strong>${item.q}</strong><br><span class="pyq-desc">${item.desc}</span></p></div>`;
+            const solutionMessage = `iDC's AI Solution for ${item.id.toUpperCase()}:\\n\\nThis is a placeholder for a detailed, AI-generated solution that would explain the core concepts and step-by-step logic to arrive at the correct answer.\\n\\n------------------------------------\\nIf you still can't understand the solution, please message your mentors. They will clarify it for sure!\\n\\nClick OK to ask a mentor on WhatsApp.`;
+            const whatsappLink = 'https://wa.me/message/73ZYJBXS3UAZH1';
+            
+            html += `<div class="pyq-entry">
+                        <p class="full-question">${item.fullQuestion}</p>
+                        <p class="concept">${item.concept}</p>
+                        <button class="solution-btn" onclick="if(confirm('${solutionMessage}')) { window.open('${whatsappLink}', '_blank'); }">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A7 7 0 0 0 5 9c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74A7 7 0 0 0 12 2zm-3 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9v1z"/></svg>
+                            <span>iDC's Solution</span>
+                        </button>
+                    </div>`;
         });
         html += '</div></details>';
         return html;
@@ -247,11 +334,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     const subsectionId = `${sectionId}-sub-${generateId(subsectionTitle)}`;
                     const subsectionPyqs = (pyqData[chapterKey] || []).filter(q => q.subsection === subsectionTitle);
                     html += `<div class="py-1">
-                                 <label class="p-1 flex items-center gap-2">
-                                     <input type="checkbox" id="${subsectionId}" class="progress-checkbox"><span>${subsectionTitle}</span>
-                                 </label>
-                                 <div class="pl-4">${buildPyqHtml(subsectionPyqs)}</div>
-                               </div>`;
+                                <label class="p-1 flex items-center gap-2">
+                                    <input type="checkbox" id="${subsectionId}" class="progress-checkbox"><span>${subsectionTitle}</span>
+                                </label>
+                                <div class="pl-4">${buildPyqHtml(subsectionPyqs)}</div>
+                            </div>`;
                 });
                 html += '</div>';
             }
@@ -310,15 +397,15 @@ document.addEventListener('DOMContentLoaded', function () {
             
             const summaryOrLabel = el.querySelector('summary, label');
             if (summaryOrLabel && !summaryOrLabel.querySelector('.timer-btn')) {
-                 const timerControls = document.createElement('div');
-                 timerControls.className = 'flex items-center space-x-2 ml-auto';
-                 timerControls.innerHTML = `
+                const timerControls = document.createElement('div');
+                timerControls.className = 'flex items-center space-x-2 ml-auto';
+                timerControls.innerHTML = `
                     <span class="timer-display text-gray-500 text-xs font-mono">00:00:00</span>
                     <button class="timer-btn" data-timer-id="${elementId}">
                         <svg class="play-icon w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path></svg>
                         <svg class="pause-icon w-4 h-4 text-red-600 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 4.5a.75.75 0 00-.75.75v10.5a.75.75 0 001.5 0V5.25A.75.75 0 005.75 4.5zm8.5 0a.75.75 0 00-.75.75v10.5a.75.75 0 001.5 0V5.25a.75.75 0 00-.75-.75z"></path></svg>
                     </button>`;
-                 summaryOrLabel.appendChild(timerControls);
+                summaryOrLabel.appendChild(timerControls);
             }
         });
     }
@@ -402,13 +489,8 @@ document.addEventListener('DOMContentLoaded', function () {
     
     function handleTimerClick(event) {
         event.stopPropagation();
-        // --- FIX START ---
-        // The original code used event.currentTarget, which was incorrect because the
-        // event listener is on the body. We need to find the closest '.timer-btn'
-        // to the element that was actually clicked (event.target).
         const button = event.target.closest('.timer-btn');
-        if (!button) return; // Exit if a click happened nearby but not on the button
-        // --- FIX END ---
+        if (!button) return;
         const timerId = button.dataset.timerId;
 
         if (activeTimerId === timerId) {
@@ -461,7 +543,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!parentDetails) break;
 
             const parentCheckbox = parentDetails.querySelector(':scope > summary .progress-checkbox');
-            const childCheckboxes = parentDetails.querySelectorAll('.pyq-content .progress-checkbox');
+            const childCheckboxes = parentDetails.querySelectorAll('.pyq-content .progress-checkbox, .subsection-details .progress-checkbox');
             
             const allChildrenChecked = Array.from(childCheckboxes).every(cb => checkboxData[cb.id]);
 
@@ -563,7 +645,7 @@ document.addEventListener('DOMContentLoaded', function () {
             options: {
                 indexAxis: 'y',
                 responsive: true, maintainAspectRatio: false,
-                scales: { x: { beginAtZero: true } },
+                scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
                 plugins: { legend: { display: false } }
             }
         });
